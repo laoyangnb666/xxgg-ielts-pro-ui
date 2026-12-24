@@ -1,0 +1,990 @@
+/* =============================================================
+   九分学长考雅机考平台 · 新版界面（运行时注入主题）
+   世界：登机屏式题目榜 —— 行按序排位、字段分段标注、变化原地保持高亮
+   作用域：html.ielts-pro（由注入脚本切换；移除该类即回到原厂界面）
+   约束：不修改安装目录内任何文件；原厂 UI 完整保留
+   ============================================================= */
+
+html.ielts-pro {
+  --pro-ground: #f2f4f7;
+  --pro-panel: #ffffff;
+  --pro-ink: #12161c;
+  --pro-ink-2: #3d4652;
+  --pro-ink-3: #5d6773;
+  --pro-line: #e2e5ea;
+  --pro-line-2: #cfd4db;
+  --pro-alert: #d8362b;
+  --pro-alert-soft: #fbeae8;
+  --pro-rail: #12161c;
+  --pro-rail-fg: #8b95a1;
+}
+
+/* ---------- 1. 覆盖应用变量，让未单独改写的视图同步收敛 ---------- */
+html.ielts-pro .ielts-app {
+  --bg: #ffffff;
+  --bg-muted: #f5f6f8;
+  --bg-sunken: #eceef2;
+  --border: #e2e5ea;
+  --border-strong: #cfd4db;
+  --text: #12161c;
+  --text-muted: #3d4652;
+  --text-subtle: #5d6773;
+  --accent: #12161c;
+  --accent-soft: #eef0f3;
+  --tag-new-bg: #eef0f3;
+  --tag-new-fg: #3d4652;
+  --tag-hot-bg: #eef0f3;
+  --tag-hot-fg: #3d4652;
+  --tag-prev-bg: #eef0f3;
+  --tag-prev-fg: #5d6773;
+  --done-bg: #eef0f3;
+  --done-fg: #12161c;
+  --diff-easy: #12161c;
+  --diff-mid: #12161c;
+  --diff-hard: #12161c;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --card-hover-bg: #f7f8fa;
+  --card-active-bg: #f0f2f5;
+  color: var(--pro-ink);
+}
+
+/* 画布：去掉应用自带的主题渐变，统一冷灰 */
+html.ielts-pro .ielts-app.is-sb-floating,
+html.ielts-pro .ielts-app.is-sb-floating.theme-stone,
+html.ielts-pro .ielts-app.is-sb-floating.theme-warm,
+html.ielts-pro .ielts-app.is-sb-floating.theme-sage,
+html.ielts-pro .ielts-app.is-sb-floating.theme-mist,
+html.ielts-pro .ielts-app.is-sb-floating.theme-dusk,
+html.ielts-pro .ielts-app.is-sb-floating.theme-rose {
+  background: var(--pro-ground);
+}
+
+/* 应用的主题类（0,3,0）比上面的变量覆写更具体，这里按同等具体度再压一层，
+   否则 --accent 会停留在主题色上，亮点轮播、词表标签等处会漏出原厂强调色 */
+html.ielts-pro .ielts-app.is-sb-floating.theme-stone,
+html.ielts-pro .ielts-app.is-sb-floating.theme-warm,
+html.ielts-pro .ielts-app.is-sb-floating.theme-sage,
+html.ielts-pro .ielts-app.is-sb-floating.theme-mist,
+html.ielts-pro .ielts-app.is-sb-floating.theme-dusk,
+html.ielts-pro .ielts-app.is-sb-floating.theme-rose {
+  --accent: #12161c;
+  --accent-soft: #eef0f3;
+  --tag-new-bg: #eef0f3;
+  --tag-new-fg: #3d4652;
+  --tag-hot-bg: #eef0f3;
+  --tag-hot-fg: #3d4652;
+  --tag-prev-bg: #eef0f3;
+  --tag-prev-fg: #5d6773;
+  --done-bg: #eef0f3;
+  --done-fg: #12161c;
+  --diff-easy: #12161c;
+  --diff-mid: #12161c;
+  --diff-hard: #12161c;
+}
+
+/* ---------- 2. 左侧导航：深色控制台 ---------- */
+html.ielts-pro .ielts-app .ielts-rail {
+  background: var(--pro-rail);
+  border-right: 1px solid #0a0d11;
+}
+html.ielts-pro .ielts-app .ielts-rail .ielts-rail-btn {
+  color: var(--pro-rail-fg);
+  border-radius: 6px;
+}
+html.ielts-pro .ielts-app .ielts-rail .ielts-rail-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6e9ee;
+}
+html.ielts-pro .ielts-app .ielts-rail.rail-bar .ielts-rail-btn.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .ielts-rail.rail-bar .ielts-rail-btn.is-active::before {
+  display: none;
+}
+html.ielts-pro .ielts-app .ielts-rail .ielts-rail-btn.is-disabled,
+html.ielts-pro .ielts-app .ielts-rail .ielts-rail-btn.is-disabled:hover {
+  color: #4b545f;
+  background: transparent;
+}
+html.ielts-pro .ielts-app .ielts-rail .rail-soon-badge {
+  background: #8b95a1;
+  box-shadow: 0 0 0 1.5px var(--pro-rail);
+  animation: none;
+}
+/* 导航轨里的工具入口（试卷工坊 / 组卷做题）：与主导航同形，中间加发丝分隔 */
+html.ielts-pro .ielts-app .ielts-rail .pro-rail-sep {
+  width: 26px;
+  height: 1px;
+  margin: 5px auto 3px;
+  background: rgba(255, 255, 255, 0.14);
+  flex: 0 0 auto;
+}
+html.ielts-pro .ielts-app .ielts-rail .pro-rail-btn > span:last-child {
+  font-size: 10px;
+  line-height: 10.5px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+html.ielts-pro .ielts-app .ielts-rail .pro-rail-btn .ico svg {
+  width: 20px;
+  height: 20px;
+}
+html.ielts-pro .ielts-app .ielts-rail .pro-rail-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6e9ee;
+}
+html.ielts-pro .ielts-app .ielts-rail .pro-rail-btn.is-open {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* 顶部窗口栏：应用自带 theme-warm 的暖米色，统一到新版冷白 */
+html.ielts-pro .wc-bar.wc-bar--win {
+  --wc-bg: #ffffff !important;
+  --wc-fg: #12161c !important;
+  --wc-fg-muted: #5d6773 !important;
+  --wc-hover: rgba(18, 22, 28, 0.06) !important;
+  --wc-active: rgba(18, 22, 28, 0.10) !important;
+  background: #ffffff !important;
+  color: var(--pro-ink) !important;
+  border-bottom: 1px solid var(--pro-line);
+}
+html.ielts-pro .wc-bar.wc-bar--win .wc-title {
+  color: var(--pro-ink-3) !important;
+  font-weight: 600;
+}
+html.ielts-pro .wc-bar.wc-bar--win .wc-icon-btn {
+  color: var(--pro-ink-2) !important;
+}
+html.ielts-pro .wc-bar.wc-bar--win .wc-icon-btn:hover:not(:disabled) {
+  background: rgba(18, 22, 28, 0.06) !important;
+  color: var(--pro-ink) !important;
+}
+html.ielts-pro .wc-bar.wc-bar--win .wc-icon-btn:disabled {
+  color: #aab2bc !important;
+}
+
+/* ---------- 3. 面板 ---------- */
+html.ielts-pro .ielts-app .ielts-sb,
+html.ielts-pro .ielts-app .ielts-main {
+  background: var(--pro-panel);
+  border: 1px solid var(--pro-line);
+  border-radius: 8px;
+}
+html.ielts-pro .ielts-app .ielts-sb-topbar,
+html.ielts-pro .ielts-app .ielts-tabs {
+  background: var(--pro-panel);
+  border-bottom: 1px solid var(--pro-line);
+}
+html.ielts-pro .ielts-app .ielts-sb-topbar-search {
+  background: #f7f8fa;
+  border-color: var(--pro-line);
+  border-radius: 5px;
+  color: var(--pro-ink-2);
+}
+html.ielts-pro .ielts-app .ielts-sb-topbar-search:hover {
+  background: #ffffff;
+  border-color: var(--pro-line-2);
+  color: var(--pro-ink);
+}
+
+/* ---------- 4. 侧栏小节标题 ---------- */
+html.ielts-pro .ielts-app .ielts-sb-hd {
+  padding: 14px 12px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--pro-ink-3);
+}
+
+/* ---------- 5. 集合列表：单行紧凑 ---------- */
+html.ielts-pro .ielts-app .ielts-sb-list {
+  gap: 1px;
+  padding: 0 8px 10px;
+}
+html.ielts-pro .ielts-app .ielts-sb-list > .ielts-sb-item {
+  --sb-c: #12161c !important;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 0;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .ielts-sb-item:hover {
+  border-color: transparent;
+  background: #f2f4f7;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .ielts-sb-item.is-active {
+  border-color: var(--pro-line-2);
+  background: #eef0f3;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-ico {
+  grid-row: 1;
+  grid-column: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  font-size: 11px;
+  background: #eef0f3;
+  color: var(--pro-ink-2);
+  box-shadow: inset 0 0 0 1px var(--pro-line);
+}
+html.ielts-pro .ielts-app .ielts-sb-item.is-active .sb-ico {
+  background: var(--pro-ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-row1 {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-row2 {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-count {
+  font-size: 11px;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-count strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--pro-ink-2);
+}
+html.ielts-pro .ielts-app .ielts-sb-item.is-active .sb-count strong {
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-count-total,
+html.ielts-pro .ielts-app .ielts-sb-item .sb-count-unit {
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-count-unit {
+  font-size: 10px;
+}
+html.ielts-pro .ielts-app .ielts-sb-item .sb-freq {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #eef0f3;
+  color: var(--pro-ink-2);
+}
+
+/* 一周动态 */
+html.ielts-pro .ielts-app .trending-sb-card {
+  border: 1px solid var(--pro-line);
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 8px 10px;
+  gap: 8px;
+  text-align: left;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .trending-sb-card:hover {
+  border-color: var(--pro-line-2);
+  background: #f7f8fa;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .trending-sb-accent-stripe {
+  display: none;
+}
+html.ielts-pro .ielts-app .trending-sb-accent-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .trending-sb-accent-sub {
+  font-size: 10.5px;
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .trending-sb-card .sb-freq--hot,
+html.ielts-pro .ielts-app .ielts-sb-list--high-frequency .sb-freq--hot {
+  background: #eef0f3;
+  color: var(--pro-ink-2);
+  border-radius: 3px;
+}
+
+/* 组卷入口 */
+html.ielts-pro .ielts-app .ielts-sb-mix-btn {
+  border: 1px solid var(--pro-line);
+  background: #ffffff;
+  border-radius: 6px;
+}
+html.ielts-pro .ielts-app .ielts-sb-mix-btn:hover {
+  border-color: var(--pro-ink);
+  background: #f7f8fa;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .ielts-sb-mix-ico {
+  background: var(--pro-ink);
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+/* ---------- 6. 顶部 Tab ---------- */
+html.ielts-pro .ielts-app .ielts-tabs {
+  gap: 20px;
+}
+html.ielts-pro .ielts-app .ielts-tab {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+html.ielts-pro .ielts-app .ielts-tab.is-active {
+  color: var(--pro-ink);
+  border-bottom-color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .ielts-tab.is-active .count,
+html.ielts-pro .ielts-app .ielts-tab .count {
+  color: var(--pro-ink-3);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* ---------- 7. 分组标题：表格小节头 ---------- */
+html.ielts-pro .ielts-app .ielts-group {
+  padding-top: 18px;
+}
+html.ielts-pro .ielts-app .ielts-group-hd {
+  padding: 0 2px 8px;
+  align-items: baseline;
+  gap: 8px;
+}
+html.ielts-pro .ielts-app .ielts-group-hd h2 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .ielts-group-hd .sub {
+  font-size: 11px;
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .ielts-group-hd::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--pro-line);
+  align-self: flex-end;
+  margin-bottom: 5px;
+}
+
+/* ============================================================
+   8. 题目榜（签名动作所在）
+   ============================================================ */
+html.ielts-pro .ielts-app .ielts-cards {
+  gap: 0;
+  background: #ffffff;
+  border: 1px solid var(--pro-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+html.ielts-pro .ielts-app .ielts-card {
+  gap: 12px;
+  padding: 10px 16px;
+  background: #ffffff;
+  border: 0;
+  border-bottom: 1px solid var(--pro-line);
+  border-radius: 0;
+  transition: background 0.12s ease;
+}
+html.ielts-pro .ielts-app .ielts-card:last-child {
+  border-bottom: 0;
+}
+html.ielts-pro .ielts-app .ielts-card:hover {
+  background: var(--card-hover-bg);
+  box-shadow: none;
+  transform: none;
+}
+html.ielts-pro .ielts-app .ielts-card.is-open {
+  background: var(--card-active-bg);
+  box-shadow: none;
+  transform: none;
+}
+
+/* 状态：18px 方格 */
+html.ielts-pro .ielts-app .ielts-card-status {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--pro-line-2);
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .ielts-card-status.is-done {
+  background: var(--pro-ink);
+  box-shadow: none;
+  color: #ffffff;
+}
+html.ielts-pro .ielts-app .ielts-card-status.is-checking {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--pro-ink-3);
+  color: var(--pro-ink-3);
+}
+
+/* 标题：单行 */
+html.ielts-pro .ielts-app .ielts-card-title-row {
+  flex-wrap: wrap;
+  row-gap: 0;
+  column-gap: 8px;
+  align-items: baseline;
+}
+html.ielts-pro .ielts-app .ielts-card-en {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.ielts-pro .ielts-app .ielts-card-zh-inline {
+  flex: 0 0 auto;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--pro-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.ielts-pro .ielts-app .ielts-card-title-hl {
+  background: #e6e9ee;
+  border-radius: 2px;
+  color: inherit;
+}
+html.ielts-pro .ielts-app .ielts-card-tag-row {
+  gap: 6px;
+}
+html.ielts-pro .ielts-app .ielts-unit-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  min-height: 18px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #eef0f3 !important;
+  color: #3d4652 !important;
+  box-shadow: inset 0 0 0 1px #e2e5ea !important;
+}
+
+/* 完成态：行底色统一，只有状态格着色 */
+html.ielts-pro .ielts-app .ielts-card.is-done,
+html.ielts-pro .ielts-app .ielts-card.is-done:hover {
+  background: #ffffff;
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .ielts-card.is-done:hover {
+  background: var(--card-hover-bg);
+}
+html.ielts-pro .ielts-app .ielts-card.is-done .ielts-card-en {
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .ielts-card.is-done .ielts-card-zh-inline {
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .ielts-card.is-checking {
+  background: #f7f8fa;
+  border-bottom-style: dashed;
+}
+
+/* 分段字段：我的 / 平均 */
+html.ielts-pro .ielts-app .ielts-card-right {
+  width: 132px;
+}
+html.ielts-pro .ielts-app .ielts-card-rank,
+html.ielts-pro .ielts-app .ielts-card-report,
+html.ielts-pro .ielts-app .ielts-card-completed-at {
+  width: 132px;
+}
+html.ielts-pro .ielts-app .ielts-card-rank-label,
+html.ielts-pro .ielts-app .ielts-card-report-label,
+html.ielts-pro .ielts-app .ielts-card-completed-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .ielts-card-report strong,
+html.ielts-pro .ielts-app .ielts-card-completed-at strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .ielts-acc {
+  --acc-neutral: #12161c;
+  --acc-good: #12161c;
+  --acc-bad: #12161c;
+  --acc-eq: #12161c;
+  --avg-color: #c9ced6;
+  width: 100%;
+  row-gap: 4px;
+}
+html.ielts-pro .ielts-app .ielts-acc-row {
+  grid-template-columns: 20px 1fr 34px;
+  column-gap: 6px;
+}
+html.ielts-pro .ielts-app .ielts-acc-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .ielts-acc-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: #eceef2;
+}
+html.ielts-pro .ielts-app .ielts-acc-num {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--pro-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+html.ielts-pro .ielts-app .ielts-acc-mine .ielts-acc-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pro-ink);
+  font-variant-numeric: tabular-nums;
+}
+html.ielts-pro .ielts-app .ielts-acc-avg .ielts-acc-bar i {
+  opacity: 1;
+}
+html.ielts-pro .ielts-app .ielts-acc-avg .ielts-acc-num {
+  color: var(--pro-ink-3);
+}
+
+/* 箭头 */
+html.ielts-pro .ielts-app .ielts-card-go {
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  color: #aab2bc;
+  background: transparent;
+  border-radius: 0;
+}
+html.ielts-pro .ielts-app .ielts-card:hover .ielts-card-go {
+  background: transparent;
+  color: var(--pro-ink);
+  transform: translate(2px);
+}
+
+/* 签名动作：正确率变化过的行原地保持高亮，直到被看过 */
+html.ielts-pro .ielts-app .ielts-card.pro-changed {
+  background: var(--pro-alert-soft);
+}
+html.ielts-pro .ielts-app .ielts-card.pro-changed:hover {
+  background: #f7e1de;
+}
+html.ielts-pro .ielts-app .ielts-card.pro-changed .ielts-acc-mine .ielts-acc-num,
+html.ielts-pro .ielts-app .ielts-card.pro-changed .ielts-acc-mine .ielts-acc-bar i {
+  color: var(--pro-alert);
+  background-color: var(--pro-alert);
+}
+html.ielts-pro .ielts-app .ielts-card.pro-changed .ielts-acc-mine .ielts-acc-num {
+  background: none;
+}
+html.ielts-pro .ielts-app .ielts-card.pro-changed .ielts-card-status {
+  box-shadow: inset 0 0 0 1.5px var(--pro-alert);
+}
+
+/* ---------- 9. 行内操作与按钮 ---------- */
+html.ielts-pro .ielts-app .ielts-action-btn {
+  height: 26px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  border-color: var(--pro-line-2);
+  color: var(--pro-ink-2);
+  background: #ffffff;
+}
+html.ielts-pro .ielts-app .ielts-action-btn:hover {
+  background: #f2f4f7;
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .ielts-action-btn--primary {
+  background: var(--pro-ink);
+  border-color: var(--pro-ink);
+  color: #ffffff;
+}
+html.ielts-pro .ielts-app .ielts-action-btn--primary:hover:not(:disabled) {
+  background: #000000;
+  border-color: #000000;
+}
+html.ielts-pro .ielts-app .ielts-card-checking-pill {
+  background: #eef0f3;
+  color: var(--pro-ink-2);
+  border-radius: 4px;
+}
+html.ielts-pro .ielts-app .ielts-filter-btn {
+  border-radius: 5px;
+  border-color: var(--pro-line);
+  color: var(--pro-ink-2);
+}
+html.ielts-pro .ielts-app .ielts-filter-btn:hover,
+html.ielts-pro .ielts-app .ielts-filter-btn.is-open {
+  background: #f2f4f7;
+  border-color: var(--pro-line-2);
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .ielts-filter-btn.is-active {
+  border-color: var(--pro-ink);
+  color: var(--pro-ink);
+  background: #eef0f3;
+}
+
+/* ---------- 10. 提示条 ---------- */
+html.ielts-pro .ielts-app .ielts-login-banner,
+html.ielts-pro .ielts-app .ielts-fu-banner,
+html.ielts-pro .ielts-app .ielts-resource-gate {
+  border: 1px solid var(--pro-line);
+  background: #f7f8fa;
+  border-radius: 6px;
+}
+html.ielts-pro .ielts-app .ielts-login-banner-text {
+  color: var(--pro-ink-2);
+}
+html.ielts-pro .ielts-app .ielts-login-banner-ico {
+  background: #eef0f3;
+  color: var(--pro-ink);
+  border-radius: 5px;
+}
+html.ielts-pro .ielts-app .ielts-login-banner-btn {
+  background: var(--pro-ink);
+  border-radius: 5px;
+}
+html.ielts-pro .ielts-app .ielts-login-banner-btn:hover:not(:disabled) {
+  background: #000000;
+}
+
+/* ---------- 11. 统计视图 ---------- */
+html.ielts-pro .ielts-app .stat-cards-grid {
+  gap: 12px;
+}
+html.ielts-pro .ielts-app .stat-card {
+  border: 1px solid var(--pro-line);
+  border-radius: 8px;
+  padding: 18px 20px;
+  box-shadow: none;
+  background: #ffffff;
+}
+html.ielts-pro .ielts-app .stat-card-hd {
+  padding-bottom: 16px;
+}
+html.ielts-pro .ielts-app .stat-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-card-sub {
+  font-size: 11.5px;
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .stat-ring circle:nth-of-type(2) {
+  stroke: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-ring-num {
+  fill: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-card-section-label {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--pro-ink-3);
+  padding: 14px 0 4px;
+}
+html.ielts-pro .ielts-app .stat-type-row {
+  padding: 7px 0;
+  gap: 12px;
+}
+html.ielts-pro .ielts-app .stat-type-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-combo.tone-good .stat-combo-fill,
+html.ielts-pro .ielts-app .stat-combo.tone-bad .stat-combo-fill,
+html.ielts-pro .ielts-app .stat-combo.tone-eq .stat-combo-fill {
+  background: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-combo.tone-good .stat-combo-num-mine,
+html.ielts-pro .ielts-app .stat-combo.tone-bad .stat-combo-num-mine,
+html.ielts-pro .ielts-app .stat-combo.tone-eq .stat-combo-num-mine {
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-combo-bar {
+  height: 6px;
+  background: #eceef2;
+}
+html.ielts-pro .ielts-app .stat-combo-avg {
+  background: var(--pro-ink-3);
+  opacity: 1;
+}
+html.ielts-pro .ielts-app .stat-combo-num-tag {
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--pro-ink-3);
+}
+html.ielts-pro .ielts-app .stat-combo-num-avg {
+  color: var(--pro-ink-3);
+  font-weight: 600;
+}
+html.ielts-pro .ielts-app .sub-nested .stat-type-subs {
+  background: #f5f6f8;
+  border-radius: 6px;
+  border-color: var(--pro-line);
+}
+html.ielts-pro .ielts-app .stat-pill.is-up,
+html.ielts-pro .ielts-app .stat-pill.is-down,
+html.ielts-pro .ielts-app .stat-pill.is-flat {
+  background: #eef0f3;
+  color: var(--pro-ink-2);
+}
+html.ielts-pro .ielts-app .stat-hd-title {
+  border-bottom-color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-hd-name {
+  font-weight: 600;
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app .stat-hd-sub {
+  color: var(--pro-ink-2);
+}
+html.ielts-pro .ielts-app .stat-ring-num,
+html.ielts-pro .ielts-app .stat-combo-num,
+html.ielts-pro .ielts-app .stat-card-sub,
+html.ielts-pro .ielts-app .ielts-tab .count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 12. 亮点轮播 ---------- */
+html.ielts-pro .ielts-app .highlights-glow {
+  display: none;
+}
+html.ielts-pro .ielts-app .highlights-cta {
+  background: var(--pro-ink);
+  color: #ffffff;
+  border-radius: 5px;
+}
+
+/* ---------- 12b. 词表视图：组件自带固定红/紫/黄，统一到新版配色 ---------- */
+html.ielts-pro .ielts-app .vw-sw-card.vw-lc,
+html.ielts-pro .ielts-app .vw-sw-card.vw-lc.t-red,
+html.ielts-pro .ielts-app .vw-sw-card.vw-lc.t-violet {
+  --lc: #12161c;
+  --lc-bg: #eef0f3;
+}
+html.ielts-pro .ielts-app .vw-annotated-cats,
+html.ielts-pro .ielts-app .vw-annotated-lrow {
+  --annotated-accent: #12161c;
+}
+html.ielts-pro .ielts-app .vw-az {
+  --ok: #12161c;
+  --bad: #d8362b;
+  --fok: #eef0f3;
+  --fbad: #fbeae8;
+}
+html.ielts-pro .ielts-app .vw-out {
+  --out-fg: #12161c;
+}
+html.ielts-pro .ielts-app .vw-tip-cap:hover,
+html.ielts-pro .ielts-app .vw-tip-cap.is-on {
+  background: #eef0f3;
+  border-color: var(--pro-line-2);
+  box-shadow: none;
+}
+html.ielts-pro .ielts-app .vw-sw-card.is-active {
+  box-shadow: inset 0 0 0 1px var(--pro-ink);
+}
+html.ielts-pro .ielts-app .vw-sw-card.vw-lc.is-sel .vw-sw-ico {
+  background: var(--pro-ink);
+  color: #ffffff;
+}
+html.ielts-pro .ielts-app .vw-sw-card.vw-lc.is-sel .vw-beta {
+  color: var(--pro-ink-2);
+  background: #eef0f3;
+  border-color: var(--pro-line-2);
+}
+html.ielts-pro .ielts-app .vw-az-btn.is-part {
+  background: var(--pro-ink);
+  border-color: var(--pro-ink);
+}
+
+/* ---------- 13. 浏览器表面 ---------- */
+html.ielts-pro .ielts-app .ielts-scroll::-webkit-scrollbar-thumb,
+html.ielts-pro .ielts-app .ielts-sb-scroll::-webkit-scrollbar-thumb {
+  background: content-box #cbd3dd;
+  border: 2px solid #ffffff;
+}
+html.ielts-pro .ielts-app .ielts-scroll::-webkit-scrollbar-thumb:hover,
+html.ielts-pro .ielts-app .ielts-sb-scroll::-webkit-scrollbar-thumb:hover {
+  background: content-box #a9b4c2;
+}
+html.ielts-pro .ielts-app ::selection {
+  background: #d9dee6;
+  color: var(--pro-ink);
+}
+html.ielts-pro .ielts-app :focus-visible {
+  outline: 2px solid var(--pro-ink);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   14. 注入的设置入口与窗口（新版独有）
+   ============================================================ */
+/* 新版为单色墨黑界面，不混用原厂六套彩色主题：设置浮层里隐藏主题色选择 */
+html.ielts-pro .ielts-rail-pop-theme,
+html.ielts-pro .ielts-rail-pop-theme + .ielts-sb-acct-pop-sep {
+  display: none !important;
+}
+
+.pro-ui-entry {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--pro-ink, #12161c);
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.2;
+}
+.pro-ui-entry:hover {
+  background: var(--bg-sunken, #eceef2);
+}
+.pro-ui-entry .pro-ui-entry-state {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pro-ink-3, #5d6773);
+}
+
+.pro-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(18, 22, 28, 0.42);
+  display: grid;
+  place-items: center;
+}
+.pro-modal {
+  width: 420px;
+  max-width: calc(100vw - 48px);
+  background: #ffffff;
+  border: 1px solid #e2e5ea;
+  border-radius: 10px;
+  box-shadow: 0 24px 48px -18px rgba(18, 22, 28, 0.38);
+  color: #12161c;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.pro-modal-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #e2e5ea;
+}
+.pro-modal-hd h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pro-modal-close {
+  margin-left: auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: #5d6773;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.pro-modal-close:hover {
+  background: #eceef2;
+  color: #12161c;
+}
+.pro-modal-bd {
+  padding: 14px 18px 6px;
+}
+.pro-modal-bd p {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #3d4652;
+}
+.pro-opt {
+  appearance: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #e2e5ea;
+  border-radius: 7px;
+  background: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  color: #12161c;
+}
+.pro-opt:hover {
+  border-color: #cfd4db;
+  background: #f7f8fa;
+}
+.pro-opt.is-on {
+  border-color: #12161c;
+  background: #eef0f3;
+}
+.pro-opt-dot {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px #cfd4db;
+}
+.pro-opt.is-on .pro-opt-dot {
+  box-shadow: inset 0 0 0 4.5px #12161c;
+}
+.pro-opt-text b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.pro-opt-text span {
+  font-size: 11.5px;
+  color: #5d6773;
+  line-height: 1.5;
+}
+.pro-modal-ft {
+  padding: 10px 18px 16px;
+  font-size: 11.5px;
+  color: #5d6773;
+  line-height: 1.6;
+}

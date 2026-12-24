@@ -1,0 +1,12 @@
+# 日志与本地运行产物
+*.log
+ui-theme/*.log
+launcher.log
+injector.log
+
+# 编辑器 / 系统文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
